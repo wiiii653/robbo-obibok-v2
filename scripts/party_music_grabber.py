@@ -299,7 +299,7 @@ LIST_CACHE_HOURS = 12
 MAX_LIST_PAGES = 120
 
 
-def _load_party_list_cache() -> list[dict] | None:
+def _load_party_list_cache(force: bool = False) -> list[dict] | None:
     try:
         raw = json.loads(PARTY_LIST_CACHE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -307,7 +307,9 @@ def _load_party_list_cache() -> list[dict] | None:
     if not isinstance(raw, dict):
         return None
     age_h = (time.time() - float(raw.get("fetched_at", 0))) / 3600
-    if age_h > LIST_CACHE_HOURS:
+    # force=True: czytaj mimo wieku — potrzebne, gdy API DemoZoo padlo (403),
+    # a stary cache listy wciąż ma daty partii z okna.
+    if age_h > LIST_CACHE_HOURS and not force:
         return None
     parties = raw.get("parties")
     if not isinstance(parties, list) or not parties:
@@ -373,6 +375,14 @@ def fetch_all_parties(cutoff_iso: str, refresh: bool = False) -> list[dict]:
             )
         elif parties:
             _save_party_list_cache(parties)
+        if not parties:
+            stale = _load_party_list_cache(force=True)
+            if stale:
+                print(
+                    "  [lista] API DemoZoo nieosiagalne — pracuje na STARYM cache listy",
+                    file=sys.stderr,
+                )
+                parties = stale
     today_iso = time.strftime("%Y-%m-%d")
     return [
         p
@@ -833,7 +843,24 @@ def main() -> int:
         print(f"\n— {pname} (id={pid}, {p.get('end_date')}){flag}")
         detail = fetch_party_detail(pid)
         if not detail:
-            print("  (brak szczegółów)")
+            print("  (brak szczegółów — DemoZoo API niedostępne; próba fallbacku Pouet+scene.org)")
+            try:
+                from pouet_scene_fallback import fallback_party
+                fb_dl, fb_dup, fb_ranki, fb_st = fallback_party(
+                    pname, p.get("end_date") or "", args.top, party_root, args.dry_run
+                )
+                print(f"    [fb] status={fb_st} nowe={fb_dl} dupy={fb_dup}")
+                downloaded += fb_dl
+                if fb_dl or fb_dup:
+                    if pid in retry:
+                        retry.pop(pid, None)
+                    continue
+                if fb_st == "waiting":
+                    # ranki sa, plikow jeszcze nie ma — wpisz do rejestru ponowien
+                    # (ponizej zwykla inkrementacja), zeby przyszla niedziela sprobowala
+                    retry.setdefault(pid, 0)
+            except Exception as exc:
+                print(f"    [fb] blad fallbacku: {exc}")
             if pid in retry:
                 retry[pid] = retry.get(pid, 0) + 1
                 # Ten sam limit co przy nieudanym pobieraniu — bez niego party, ktorego
