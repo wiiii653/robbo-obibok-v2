@@ -161,7 +161,12 @@ def _get_json(url: str, retries: int = 6) -> dict | None:
     """GET z retry/backoff. Zwraca dict lub None po wyczerpaniu prob."""
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": DEMOZOO_UA})
+            headers = {"User-Agent": DEMOZOO_UA}
+            api_key = os.getenv("DEMOZOO_API_KEY", "")
+            if api_key:
+                # DemoZoo wymaga klucza od 1.11.2026 (news/539)
+                headers["Authorization"] = f"Api-Key {api_key}"
+            req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=40) as resp:
                 return json.loads(resp.read())
         except urllib.error.HTTPError as exc:
