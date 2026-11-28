@@ -4,6 +4,23 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-11-28
+
+**Party Music Grabber**
+- DemoZoo API requests now send the account API key (`DEMOZOO_API_KEY`), which
+  the API requires since 2026-11-01; without it every route answers HTTP 403.
+- Added a Pouet + scene.org fallback so the weekly party window survives a
+  walled API: rankings from Pouet's party results, files from files.scene.org
+  with a month-aware season directory and a mirror ladder preferring
+  archive.scene.org.
+- The party list cache can be read past its TTL, keeping the window functional
+  while the API demands authentication.
+
+**Collections**
+- New local `priv` collection with `!priv` / `!prywatne` / `!private` for
+  private SAP material, wired into the flip order between `party` and `legacy`.
+
+
 ## [2.1.1] - 2026-10-30
 
 Maintenance release: no runtime behaviour changes. It makes CI reproducible, the
