@@ -851,6 +851,7 @@ def main() -> int:
             print("  (brak szczegółów — DemoZoo API niedostępne; próba fallbacku Pouet+scene.org)")
             try:
                 from pouet_scene_fallback import fallback_party
+
                 fb_dl, fb_dup, fb_ranki, fb_st = fallback_party(
                     pname, p.get("end_date") or "", args.top, party_root, args.dry_run
                 )

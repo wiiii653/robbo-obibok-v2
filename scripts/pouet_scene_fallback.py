@@ -25,9 +25,7 @@ import urllib.parse
 import zipfile
 from pathlib import Path
 
-UA = (
-    "Mozilla/5.0 (X11; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0"
-)
+UA = "Mozilla/5.0 (X11; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0"
 POUET = "https://www.pouet.net"
 SCENE = "https://files.scene.org"
 SLEEP = 0.8
@@ -115,13 +113,14 @@ def pouet_home_parties(force: bool = False) -> list[dict]:
             return out
         s = raw.decode("utf-8", "replace")
         i = s.lower().find("latest parties")
-        frag = s[i:i + 6000] if i >= 0 else ""
+        frag = s[i : i + 6000] if i >= 0 else ""
         if not frag:
             return out
         # linki: party.php?which=N&when=Y (czesciowo tez bez when) + results
         pairs = re.findall(
             r"href\s*=\s*[\"']party\.php\?which=(\d+)(?:&amp;|&)when=(\d{4})[\"'][^>]*>(.*?)</a>",
-            frag, re.S,
+            frag,
+            re.S,
         )
         res_ids = set(re.findall(r"party_results\.php\?which=(\d+)", frag))
         # nazwy: tekst poprzedzajacy pierwszy link partii w bloku
@@ -130,8 +129,7 @@ def pouet_home_parties(force: bool = False) -> list[dict]:
             if not name:
                 continue
             out.append(
-                {"which": int(which), "when": int(when), "name": name,
-                 "results": which in res_ids}
+                {"which": int(which), "when": int(when), "name": name, "results": which in res_ids}
             )
         # dedupe (which,when)
         seen = set()
@@ -214,6 +212,7 @@ def compo_to_dir(compo: str) -> str | None:
 
 # ------------------------------------------------------------ scene.org
 
+
 def scene_party_dir(party_name: str, end_date: str) -> str | None:
     """Znajduj katalog party na files.scene.org po nazwie (browse <rok>/)."""
     year = end_date[:4] if end_date and end_date[:4].isdigit() else None
@@ -230,7 +229,7 @@ def scene_party_dir(party_name: str, end_date: str) -> str | None:
     # tez wzgledne
     dirs |= set(
         f"{SCENE}/browse/parties/{year}/{m}/"
-        for m in re.findall(rf"href\s*=\s*[\"']((?!https?)[^\"'/]+/)[\"']", s)
+        for m in re.findall(r"href\s*=\s*[\"']((?!https?)[^\"'/]+/)[\"']", s)
     )
     month = int(end_date[5:7]) if len(end_date) >= 7 and end_date[5:7].isdigit() else None
     prefer_winter = month in (11, 12, 1, 2, 3)
@@ -281,10 +280,7 @@ def scene_list_files(dir_url: str) -> list[tuple[str, str]]:
         return []
     s = raw.decode("utf-8", "replace")
     scan(s)
-    subs = {
-        x for x in set(re.findall(subs_pat, s))
-        if x.startswith(dir_url) and x != dir_url
-    }
+    subs = {x for x in set(re.findall(subs_pat, s)) if x.startswith(dir_url) and x != dir_url}
     for sub in sorted(subs)[:12]:
         time.sleep(SLEEP)
         r2 = _http_get(sub)
@@ -334,9 +330,19 @@ def _download_scene(view_url: str, dest: Path) -> str | None:
     for url in cands:
         dest.unlink(missing_ok=True)
         cmd = [
-            "curl", "-sL", "--max-time", "35",
-            "--max-filesize", str(MAX_ZIP),
-            "-A", UA, "-o", str(dest), "-w", "%{http_code}", url,
+            "curl",
+            "-sL",
+            "--max-time",
+            "35",
+            "--max-filesize",
+            str(MAX_ZIP),
+            "-A",
+            UA,
+            "-o",
+            str(dest),
+            "-w",
+            "%{http_code}",
+            url,
         ]
         try:
             r = subprocess.run(cmd, capture_output=True, timeout=45)
@@ -357,6 +363,7 @@ def _download_scene(view_url: str, dest: Path) -> str | None:
 
 
 # ------------------------------------------------------------- glowne
+
 
 def fallback_party(
     party_name: str,
@@ -407,7 +414,9 @@ def fallback_party(
 
     cache_names: set[str] = set()
     try:
-        cache = json.loads((Path(pmg.__file__).resolve().parent.parent / "party_cache_local.json").read_text())
+        cache = json.loads(
+            (Path(pmg.__file__).resolve().parent.parent / "party_cache_local.json").read_text()
+        )
         for t in cache.get("tracks", []):
             cache_names.add(Path(t.get("path", "")).name.lower())
     except Exception:
@@ -416,10 +425,10 @@ def fallback_party(
     root = Path(pmg.__file__).resolve().parent.parent
     (root / "var").mkdir(exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="fb_party_", dir=str(root / "var")))
-    downloaded = dupes =0
+    downloaded = dupes = 0
     waiting = False
     try:
-        #1) pliki leżące luzem
+        # 1) pliki leżące luzem
         for name, url in files:
             ext = Path(name).suffix.lower()
             if ext not in EXT_DIR:
@@ -447,12 +456,14 @@ def fallback_party(
                     dupes += 1
                 else:
                     downloaded += 1
-                    print(f"    [fb] OK {outp.relative_to(party_root.parent)} ({outp.stat().st_size} B)")
+                    print(
+                        f"    [fb] OK {outp.relative_to(party_root.parent)} ({outp.stat().st_size} B)"
+                    )
                 cache_names.add(name.lower())
                 time.sleep(pmg.SLEEP_BETWEEN)
                 break
 
-        #2) paczki (ukladu) — selektywne wypakowanie po tytulach
+        # 2) paczki (ukladu) — selektywne wypakowanie po tytulach
         for name, url in files:
             ext = Path(name).suffix.lower()
             if ext not in ARCHIVE_EXT:
@@ -512,7 +523,9 @@ def fallback_party(
                             dupes += 1
                         else:
                             downloaded += 1
-                            print(f"    [fb] OK z paczki {name}: {outp.relative_to(party_root.parent)}")
+                            print(
+                                f"    [fb] OK z paczki {name}: {outp.relative_to(party_root.parent)}"
+                            )
                         cache_names.add(base.lower())
             except zipfile.BadZipFile:
                 print(f"    [fb] uszkodzona paczka: {name}")
