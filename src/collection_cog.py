@@ -104,6 +104,10 @@ class CollectionCog(commands.Cog):
     async def party(self, ctx: commands.Context) -> None:
         await self._switch(ctx, "party")
 
+    @commands.command(aliases=["prywatne", "private"])
+    async def priv(self, ctx: commands.Context) -> None:
+        await self._switch(ctx, "priv")
+
     @commands.command(aliases=["historia", "compo-history"])
     async def legacy(self, ctx: commands.Context) -> None:
         await self._switch(ctx, "legacy")

@@ -29,6 +29,7 @@ FLIP_ORDER: list[str] = [
     "pouet",
     "kgen",
     "party",
+    "priv",
     "legacy",
 ]
 
@@ -188,6 +189,34 @@ COLLECTIONS: dict[str, Collection] = {
         icon="🏛️",
         footer="Party Legacy Radio",
         color=0x8E44AD,
+    ),
+    "priv": Collection(
+        id="priv",
+        name="Priv (local)",
+        extensions=[
+            "sap",
+            "sid",
+            "ay",
+            "ym",
+            "mod",
+            "xm",
+            "it",
+            "s3m",
+            "med",
+            "dmf",
+            "nsf",
+            "vgm",
+            "vgz",
+            "snd",
+            "sndh",
+        ],
+        archive_path="priv",
+        cache_file="priv_cache_local.json",
+        volume=100,
+        flip_tag="🔒PRIV",
+        icon="🔒",
+        footer="Priv Radio",
+        color=0x16A085,
     ),
 }
 
