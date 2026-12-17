@@ -300,7 +300,7 @@ def _quote_url(url: str) -> str:
 
 
 PARTY_LIST_CACHE = Path(__file__).resolve().parent.parent / "var" / "party_list_cache.json"
-LIST_CACHE_HOURS = 12
+LIST_CACHE_HOURS = 200
 MAX_LIST_PAGES = 120
 
 

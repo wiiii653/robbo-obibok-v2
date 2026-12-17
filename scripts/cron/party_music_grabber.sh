@@ -60,7 +60,17 @@ FORCE=0
 BEFORE=$(count_tracks)
 echo "== Trackow przed: $BEFORE"
 
-nice -n 10 python3 "$ROOT/scripts/party_music_grabber.py" --top 5
+# Lista party z Demozoo jest alfabetyczna i nie da sie jej filtrowac po dacie, wiec
+# pelny przelot (~56 stron) trwa dlugo. Cache listy (LIST_CACHE_HOURS=200 w grabberze)
+# obsluguje cotygodniowe biegi, a pelny odswiezony przelot robimy raz w miesiacu
+# (pierwsza niedziela), zeby nowe party weszly do listy.
+REFRESH_ARGS=""
+if [ "$(date +%-d)" -le 7 ]; then
+  REFRESH_ARGS="--refresh-list"
+  echo "== Pierwsza niedziela miesiaca — pelne odswiezenie listy party"
+fi
+
+nice -n 10 python3 "$ROOT/scripts/party_music_grabber.py" --top 5 $REFRESH_ARGS
 rc=$?
 
 AFTER=$(count_tracks)
